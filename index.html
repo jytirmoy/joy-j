@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>মডেল টেস্ট(নেগেটিভ মার্কিং ও রিভিউ সহ)</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    #login-box {
+      text-align: center;
+      padding: 20px;
+    }
+
+    #candidateName {
+      width: 80%;
+      padding: 15px;
+      font-size: 20px;
+      margin-bottom: 20px;
+      border: 2px solid #00796b;
+      border-radius: 10px;
+    }
+
+    #startBtn {
+      padding: 15px 30px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-top: 25px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #f0f0f0;
+      color: black;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+      text-align: left;
+    }
+
+    .options button:hover {
+      background-color: #e0e0e0;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 25px;
+      padding: 15px 30px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+      width: 100%;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+      position: sticky;
+      top: 0;
+      background: white;
+      padding: 5px;
+    }
+
+    .correct { background-color: #4caf50 !important; color: white !important; }
+    .wrong { background-color: #f44336 !important; color: white !important; }
+
+    /* রিভিউ সেকশনের স্টাইল */
+    .review-item {
+      border-bottom: 1px solid #ddd;
+      padding: 15px 0;
+      text-align: left;
+    }
+    .review-q { font-weight: bold; font-size: 20px; }
+    .review-ans { font-size: 18px; margin-top: 5px; }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-box">
+    <h2>মডেল টেস্ট</h2>
+    
+    <div id="login-box">
+      <input type="text" id="candidateName" placeholder="আপনার নাম লিখুন" required>
+      <br>
+      <button id="startBtn">কুইজ শুরু করুন</button>
+    </div>
+
+    <div id="quiz-container" style="display: none;">
+      <div id="timer">সময়: ৩০:০০</div>
+      <div id="questionText"></div>
+      <button id="nextBtn">পরবর্তী পেইজ</button>
+      <button id="submitBtn">ফলাফল জমা দিন</button>
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF77gn4E4uzQ3YP8jKs9qp85bes-GLazs",
+      authDomain: "joy-quize.firebaseapp.com",
+      projectId: "joy-quize",
+      storageBucket: "joy-quize.firebasestorage.app",
+      messagingSenderId: "1006230281624",
+      appId: "1:1006230281624:web:9847fe9488046499871fed",
+      measurementId: "G-F77XFB26J3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.saveToFirebase = async function(name, score, correct, wrong) {
+      try {
+        await addDoc(collection(db, "results"), {
+          candidateName: name,
+          finalScore: score,
+          correctAnswers: correct,
+          wrongAnswers: wrong,
+          date: new Date().toLocaleString(),
+          timestamp: new Date()
+        });
+        console.log("ফলাফল Firebase-এ সেভ হয়েছে!");
+      } catch (e) {
+        console.error("Firebase-এ সেভ করতে সমস্যা: ", e);
+      }
+    }
+  </script>
+
+  <script>
+    const quiz = [
+{"q":"Which one is present perfect tense?","o":["I am walking","I have been walking","I was walking","I have walked"],"a":"I have walked"},
+{"q":"বাংলা ভাষার মূল উৎস কোনটি?","o":["পালি","বৈদিক ভাষা","প্রাকৃত ভাষা","সংস্কৃত ভাষা"],"a":"প্রাকৃত ভাষা"},
+{"q":"কোনটি সবচেয়ে ছোট?","o":["২/১১","৩/১১","২/১৩","৪/১৫"],"a":"২/১৩"},
+{"q":"লোহিত সাগর কোন দুটি মহাদেশকে আলাদা করেছে?","o":["ইউরোপ-আফ্রিকা","এশিয়া-ইউরোপ","এশিয়া-অস্ট্রেলিয়া","আফ্রিকা-এশিয়া"],"a":"আফ্রিকা-এশিয়া"},
+{"q":"I have done my duty. Identify the tense.","o":["Present indefinite","Present perfect","Past perfect","Past indefinite"],"a":"Present perfect"},
+{"q":"স্বাভাবিক সংখ্যার সেটের ক্ষুদ্রতম সদস্য কোনটি?","o":["০","১","২","৩"],"a":"১"},
+{"q":"প্রাকৃত ভাষার অর্থ কী?","o":["মূর্খদের ভাষা","পণ্ডিতদের ভাষা","জনগণের ভাষা","লেখকদের ভাষা"],"a":"জনগণের ভাষা"},
+{"q":"Past perfect continuous of 'I eat' is:","o":["I have eaten","I am eating","I had been eating","I shall be eating"],"a":"I had been eating"},
+{"q":"৬০ থেকে ৯০ এর মধ্যবর্তী বৃহত্তম ও ক্ষুদ্রতম মৌলিকসংখ্যার অন্তর কত?","o":["৪২","৬৮","২৮","৬২"],"a":"২৮"},
+{"q":"বাংলা ভাষার জন্ম হয়েছে কোন ভাষা থেকে?","o":["সংস্কৃত","অপভ্রংশ","প্রাকৃত","পালি"],"a":"প্রাকৃত"},
+{"q":"Which sentence is present perfect tense?","o":["I have had the news","I have the news","I shall have the news","I had the news"],"a":"I have had the news"},
+{"q":"মাগধী প্রাকৃত তত্ত্বের প্রবক্তা কে?","o":["ড. মুহম্মদ শহীদুল্লাহ","ড. সুনীতিকুমার চট্টোপাধ্যায়","গ্রিয়ার্সন","এনামুল হক"],"a":"ড. সুনীতিকুমার চট্টোপাধ্যায়"},
+{"q":"৪০ থেকে ১০০ পর্যন্ত বৃহত্তম ও ক্ষুদ্রতম মৌলিকসংখ্যার অন্তর কত?","o":["৫৯","৫৬","৬০","৭০"],"a":"৫৬"},
+{"q":"Future perfect continuous (They, do) কোনটি?","o":["They will have been doing","They will be doing","They will have done","They will have to be doing"],"a":"They will have been doing"},
+{"q":"নিচের কোনটি ক্ষুদ্রতম সংখ্যা?","o":["০.৩","√০.৩","১/৩","২/৫"],"a":"০.৩"},
+{"q":"The patient had died before the doctor came. Identify the tense.","o":["Past and present","Present perfect","Past perfect","Past perfect continuous"],"a":"Past perfect"},
+{"q":"‘অস্ট্রেলিয়া’ শব্দের অর্থ কী?","o":["এশিয়ার উত্তরাংশ","ইউরোপের পশ্চিমাংশ","ইউরোপের পূর্বাংশ","দক্ষিণাঞ্চল"],"a":"দক্ষিণাঞ্চল"},
+{"q":"কোনটি ক্ষুদ্রতম সংখ্যা?","o":["২/৯","৫/২৭","৭/৩৬","১১/৪৫"],"a":"৫/২৭"},
+{"q":"She has broken the pot. The tense is:","o":["Past indefinite","Past continuous","Present indefinite","Present perfect"],"a":"Present perfect"},
+{"q":"বাংলা ভাষার বয়স কত (বছর)?","o":["১০০০","২০০০","২৫০০","২৭০০"],"a":"১০০০"},
+{"q":"I shall be eating. এটি কোন tense?","o":["Future perfect","Future continuous","Future indefinite","None"],"a":"Future continuous"},
+{"q":"কোন ভগ্নাংশটি লঘিষ্ঠ আকারে প্রকাশিত?","o":["৭৭/১৪৩","১০২/২৮৯","১১৩/৩৫৫","৬৪৩/১০০১"],"a":"১১৩/৩৫৫"},
+{"q":"পৃথিবীর কোন দেশ দুটি মহাদেশে অবস্থিত?","o":["মিশর","তুরস্ক","হন্ডুরাস","আলজেরিয়া"],"a":"মিশর, তুরস্ক"},
+{"q":"বাংলা ভাষার আদিস্তর কোনটি?","o":["১০ম-১৪শ","১১শ-১৫শ","১২শ-১৬শ","১৩শ-১৭শ"],"a":"১০ম-১৪শ"},
+{"q":"এশিয়া ও ইউরোপকে বিভক্তকারী পর্বতমালা কোনটি?","o":["কারাকোরাম","পিরেনিজ","অ্যাটলাস","ইউরাল"],"a":"ইউরাল"},
+{"q":"I have already had my breakfast. The tense is:","o":["Present indefinite","Present perfect","Past perfect","Wrong form"],"a":"Present perfect"},
+{"q":"Past perfect এর সঠিক গঠন কোনটি?","o":["I have spoken","He has eaten","I have gone","He had spoken the truth"],"a":"He had spoken the truth"},
+{"q":"বাংলা ভাষার অবস্থান কততম?","o":["ষষ্ঠ","সপ্তম","অষ্টম","নবম"],"a":"সপ্তম"},
+{"q":"Which one is present perfect tense?","o":["I am reading","I have read","I read","I have been reading"],"a":"I have read"},
+{"q":"কোন ভগ্নাংশটি ক্ষুদ্রতম?","o":["৫/৬","১২/১৫","১১/১৪","১৭/২১"],"a":"১১/১৪"},
+{"q":"৫০ ও ১০০ এর মধ্যবর্তী বৃহত্তম ও ক্ষুদ্রতম মৌলিকসংখ্যাদ্বয়ের গড় কত?","o":["৭৪","৭৫","৭৬","৭৭"],"a":"৭৫"},
+{"q":"I have been doing. এটি কোন tense?","o":["Present indefinite","Present continuous","Present perfect","Present perfect continuous"],"a":"Present perfect continuous"},
+{"q":"বাংলা ভাষা কোন ভাষা থেকে এসেছে?","o":["হিন্দি","গৌড়ীয় প্রাকৃত","সংস্কৃত","আরবি"],"a":"গৌড়ীয় প্রাকৃত"},
+{"q":"পৃথিবীতে ভাষার সংখ্যা কত?","o":["৫০০০","২০০০","১০০০","৩৫০০"],"a":"৩৫০০"},
+{"q":"মিশর ও সৌদি আরবকে বিভাজনকারী সাগর কোনটি?","o":["আরব সাগর","লোহিত সাগর","বাল্টিক সাগর","কৃষ্ণ সাগর"],"a":"লোহিত সাগর"},
+{"q":"The patient had died. এটি কোন tense?","o":["Present perfect","Past indefinite","Past perfect","Future perfect"],"a":"Past perfect"},
+{"q":"শহীদুল্লাহর মতে বাংলা ভাষার উৎপত্তি কোথা থেকে?","o":["মাগধী প্রাকৃত","গৌড় মাগধী","গৌড়ীয় প্রাকৃত","গৌড়ীয় অপভ্রংশ"],"a":"গৌড়ীয় অপভ্রংশ"},
+{"q":"এশিয়ার সর্ব উত্তরের বিন্দু কোথায়?","o":["ইন্দোচীন","চেলিউস্কিন","বেবা অন্তরীপ","কোনোটিই নয়"],"a":"চেলিউস্কিন"},
+{"q":"'প্রাকৃত' শব্দটির অর্থ কী?","o":["প্রকৃত","যথার্থ","যা করা হয়েছে","স্বাভাবিক"],"a":"স্বাভাবিক"},
+{"q":"ইউরোপের দক্ষিণে কোন মহাদেশ?","o":["এশিয়া","অস্ট্রেলিয়া","আফ্রিকা","উত্তর আমেরিকা"],"a":"আফ্রিকা"},
+{"q":"বাংলা ভাষা ও সাহিত্য কার কাছে ঋণী?","o":["অপভ্রংশ","সংস্কৃত","অবহট্ট","প্রাকৃত"],"a":"সংস্কৃত"},
+{"q":"আমি বইটি পড়িতে থাকিব — ইংরেজি কী?","o":["I shall reading the book","I can be reading the book","I shall be reading the book","I should reading the book"],"a":"I shall be reading the book"},
+{"q":"'অপভ্রংশ' শব্দের অর্থ কী?","o":["উন্নত","বিকৃত","সাধারণ","বিস্তৃত"],"a":"বিকৃত"},
+{"q":"লোহিত সাগরের তীরবর্তী আরব দেশ কোনটি?","o":["সৌদি আরব","ইরান","সিরিয়া","ইরাক"],"a":"সৌদি আরব"},
+{"q":"লোহিত সাগর ও সুয়েজ খাল এশিয়াকে কোন মহাদেশ থেকে বিচ্ছিন্ন করেছে?","o":["আফ্রিকা","ইউরোপ","অস্ট্রেলিয়া","কোনোটিই নয়"],"a":"আফ্রিকা"},
+{"q":"Change into present perfect: I do the sum.","o":["I have done the sum","I was doing the sum","The sum was done by me","I did the sum"],"a":"I have done the sum"},
+{"q":"He will have gone home. Identify the tense.","o":["Future perfect","Future indefinite","Future continuous","Future perfect continuous"],"a":"Future perfect"}
+];
+
+    let page = 0;
+    const questionsPerPage = 50;
+    const userAnswers = [];
+    let candidateName = "";
+    let totalTime = 1800;
+    let timerInterval;
+
+    const loginBox = document.getElementById('login-box');
+    const quizContainer = document.getElementById('quiz-container');
+    const qText = document.getElementById('questionText');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultDiv = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    document.getElementById('startBtn').onclick = () => {
+      candidateName = document.getElementById('candidateName').value.trim();
+      if (!candidateName) {
+        alert("দয়া করে আপনার নাম লিখুন!");
+        return;
+      }
+      loginBox.style.display = "none";
+      quizContainer.style.display = "block";
+      startTimer();
+      showPage();
+    };
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        totalTime--;
+        const minutes = Math.floor(totalTime / 60);
+        const seconds = totalTime % 60;
+        timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        if (totalTime <= 0) {
+          clearInterval(timerInterval);
+          showFinalResult();
+        }
+      }, 1000);
+    }
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      currentSelections = [];
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const qDiv = document.createElement('div');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        q.o.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      nextBtn.style.display = (start + questionsPerPage < quiz.length) ? "block" : "none";
+      submitBtn.style.display = (start + questionsPerPage >= quiz.length) ? "block" : "none";
+      window.scrollTo(0,0);
+    }
+
+    nextBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+      }
+      page++;
+      showPage();
+    };
+
+    function showFinalResult() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+      }
+      
+      clearInterval(timerInterval);
+      
+      let correctCount = 0;
+      let wrongCount = 0;
+      let reviewHTML = `<div style="margin-top: 30px; text-align: left;"><h3>প্রশ্নের সঠিক উত্তরসমূহ দেখে নিন:</h3>`;
+
+      quiz.forEach((q, i) => {
+        let userAns = userAnswers[i] || "উত্তর দেওয়া হয়নি";
+        let statusText = "";
+        
+        if (userAnswers[i] === q.a) {
+          correctCount++;
+          statusText = `<span style="color: green;">(সঠিক)</span>`;
+        } else {
+          if (userAnswers[i] !== null && userAnswers[i] !== undefined) {
+            wrongCount++;
+          }
+          statusText = `<span style="color: red;">(ভুল)</span> <br> <small>সঠিক উত্তর: <b>${q.a}</b></small>`;
+        }
+
+        reviewHTML += `
+          <div class="review-item">
+            <div class="review-q">${i + 1}. ${q.q}</div>
+            <div class="review-ans">আপনার উত্তর: ${userAns} ${statusText}</div>
+          </div>`;
+      });
+
+      reviewHTML += `</div>`;
+
+      let negativeMarks = wrongCount * 0.5;
+      let finalScore = correctCount - negativeMarks;
+
+      window.saveToFirebase(candidateName, finalScore, correctCount, wrongCount);
+
+      qText.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      resultDiv.innerHTML = `
+        <div style="text-align:center; padding: 20px; background: #e8f5e9; border-radius: 10px;">
+          <h3>পরীক্ষা সম্পন্ন হয়েছে!</h3>
+          <p>পরীক্ষার্থীর নাম: <strong>${candidateName}</strong></p>
+          <hr>
+          <p>সঠিক উত্তর: <span style="color: green;">${correctCount}</span></p>
+          <p>ভুল উত্তর: <span style="color: red;">${wrongCount}</span> (কাটা নম্বর: ${negativeMarks})</p>
+          <p style="font-size:32px;">মোট স্কোর: <strong>${finalScore} / ${quiz.length}</strong></p>
+          <button onclick="location.reload()" style="padding:10px 20px; background:#00796b; color:white; border:none; border-radius:5px; cursor:pointer">আবার পরীক্ষা দিন</button>
+        </div>
+        ${reviewHTML}
+      `;
+      window.scrollTo(0,0);
+    }
+
+    submitBtn.onclick = showFinalResult;
+  </script>
+</body>
+</html>
